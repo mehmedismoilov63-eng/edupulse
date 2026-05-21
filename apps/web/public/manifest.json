@@ -1,0 +1,19 @@
+{
+  "name": "EduPulse — O'quv markazlari uchun boshqaruv platformasi",
+  "short_name": "EduPulse",
+  "description": "Coin, gamification, davomat va portfolio bitta platformada",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f4f6f3",
+  "theme_color": "#0d6e54",
+  "orientation": "portrait-primary",
+  "lang": "uz",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

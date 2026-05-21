@@ -1,0 +1,667 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/*
+ * EduPulse design tokens — mirror of `a (Remix)/tokens.css`
+ * HSL form is required by Tailwind's hsl(var(--token)) bindings.
+ * Raw hex form is also exposed (--*-hex) for inline styles / SVGs that need
+ * direct hex values to match the Remix prototype's authored color literals.
+ */
+@layer base {
+  :root {
+    /* Surfaces */
+    --background: 140 14% 96%;       /* #f4f7f5 */
+    --surface: 0 0% 100%;            /* #ffffff */
+    --surface-2: 120 17% 98%;        /* #f8faf8 */
+    --surface-3: 150 16% 94%;        /* #eef3f0 */
+
+    --border: 150 8% 91%;            /* #e6ebe8 */
+    --border-strong: 150 9% 85%;     /* #d4dcd7 */
+    --input: 150 8% 91%;
+
+    /* Text */
+    --foreground: 160 38% 9%;        /* #0e1f1a */
+    --text-2: 160 13% 32%;           /* #495b54 */
+    --text-3: 160 8% 52%;            /* #7a8b83 */
+
+    /* Brand greens */
+    --primary: 162 79% 24%;          /* #0d6e54 */
+    --primary-foreground: 0 0% 100%;
+    --primary-hover: 163 80% 19%;    /* #0a5944 */
+    --primary-soft: 145 25% 93%;     /* #e8f3ee */
+    --primary-tint: 150 25% 96%;     /* #f0f7f3 */
+    --primary-ink: 166 76% 10%;      /* #052e24 */
+
+    --accent: 149 63% 45%;           /* #2bbb74 */
+    --accent-foreground: 0 0% 100%;
+    --accent-bright: 151 72% 49%;    /* #22d889 */
+
+    /* Status */
+    --success: 143 76% 36%;          /* #16a34a */
+    --success-soft: 140 50% 94%;     /* #e8f8ee */
+    --warning: 31 92% 44%;           /* #d97706 */
+    --warning-soft: 36 92% 94%;      /* #fef3e0 */
+    --destructive: 0 65% 53%;        /* #d63b3b */
+    --destructive-foreground: 0 0% 100%;
+    --destructive-soft: 0 65% 95%;   /* #fbeaea */
+    --info: 220 83% 53%;             /* #2563eb */
+    --info-soft: 220 67% 95%;        /* #e8eefb */
+
+    /* Coin (gold-anchored, replaces the prior bright yellow) */
+    --coin: 41 80% 44%;              /* #c89018 */
+    --coin-foreground: 0 0% 100%;
+    --coin-soft: 43 80% 92%;         /* #fbf2dc */
+
+    /* ── NUMISMATIC EDITORIAL — aged foil, oxidized metal, parchment ────────
+       Extended palette for the medallion/coin language. Use sparingly:
+       reserved for hero moments (level-up, badge-earned, hallmarks).        */
+    --foil-100: 48 80% 95%;          /* aged paper highlight     #fcf6e3 */
+    --foil-200: 43 70% 86%;          /* warm vellum              #f0e3bf */
+    --foil-300: 41 65% 65%;          /* leaf-foil mid            #d5b46c */
+    --foil-400: 41 80% 44%;          /* coin gold (= --gold)     #c89018 */
+    --foil-500: 38 75% 36%;          /* burnished gold deep      #a37414 */
+    --foil-600: 32 50% 22%;          /* aged brass / oxide       #5b4019 */
+    --ink-100: 162 25% 18%;          /* deep editorial ink       #233832 */
+    --ink-900: 166 76% 5%;           /* black-forest             #02160f */
+    --vellum: 42 35% 94%;            /* warm cream paper         #f5efe4 */
+    --vellum-rule: 38 22% 80%;       /* deckle edge              #d7cdb6 */
+
+    /* Tier colors */
+    --gold: 41 80% 44%;
+    --gold-soft: 43 80% 92%;
+    --silver: 215 16% 65%;           /* #94a3b8 */
+    --bronze: 28 56% 46%;             /* #b87333 */
+
+    /* Shadcn-compat aliases */
+    --card: 0 0% 100%;
+    --card-foreground: 160 38% 9%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 160 38% 9%;
+    --secondary: 150 16% 94%;        /* surface-3 */
+    --secondary-foreground: 160 13% 32%;
+    --muted: 150 16% 94%;
+    --muted-foreground: 160 8% 52%;
+    --ring: 162 79% 24%;             /* primary */
+
+    /* Radii — match Remix --r-* scale */
+    --radius-xs: 4px;
+    --radius-sm: 6px;
+    --radius: 10px;
+    --radius-lg: 14px;
+    --radius-xl: 20px;
+    --radius-full: 999px;
+
+    /* Shadows */
+    --shadow-xs: 0 1px 2px rgba(14, 31, 26, 0.04);
+    --shadow-sm: 0 2px 6px rgba(14, 31, 26, 0.05), 0 1px 2px rgba(14, 31, 26, 0.04);
+    --shadow: 0 4px 18px rgba(14, 31, 26, 0.06), 0 1px 2px rgba(14, 31, 26, 0.04);
+    --shadow-lg: 0 18px 40px rgba(14, 31, 26, 0.12), 0 2px 6px rgba(14, 31, 26, 0.06);
+
+    /* Raw hex mirrors — for inline styles, gradients, SVG fills */
+    --bg-hex: #f4f7f5;
+    --surface-hex: #ffffff;
+    --surface-2-hex: #f8faf8;
+    --surface-3-hex: #eef3f0;
+    --border-hex: #e6ebe8;
+    --border-strong-hex: #d4dcd7;
+    --text-hex: #0e1f1a;
+    --text-2-hex: #495b54;
+    --text-3-hex: #7a8b83;
+    --primary-hex: #0d6e54;
+    --primary-hover-hex: #0a5944;
+    --primary-soft-hex: #e8f3ee;
+    --primary-tint-hex: #f0f7f3;
+    --primary-ink-hex: #052e24;
+    --accent-hex: #2bbb74;
+    --accent-bright-hex: #22d889;
+    --success-hex: #16a34a;
+    --warning-hex: #d97706;
+    --danger-hex: #d63b3b;
+    --info-hex: #2563eb;
+    --gold-hex: #c89018;
+    --silver-hex: #94a3b8;
+    --bronze-hex: #b87333;
+
+    /* Numismatic editorial hex mirrors */
+    --foil-100-hex: #fcf6e3;
+    --foil-200-hex: #f0e3bf;
+    --foil-300-hex: #d5b46c;
+    --foil-400-hex: #c89018;
+    --foil-500-hex: #a37414;
+    --foil-600-hex: #5b4019;
+    --ink-100-hex: #233832;
+    --ink-900-hex: #02160f;
+    --vellum-hex: #f5efe4;
+    --vellum-rule-hex: #d7cdb6;
+  }
+
+  .dark {
+    color-scheme: dark;
+
+    --background: 222 28% 7%;
+    --surface: 222 23% 10%;
+    --surface-2: 222 20% 13%;
+    --surface-3: 222 17% 17%;
+
+    --border: 222 13% 22%;
+    --border-strong: 222 12% 30%;
+    --input: 222 13% 22%;
+
+    --foreground: 210 26% 94%;
+    --text-2: 214 15% 74%;
+    --text-3: 215 10% 58%;
+
+    --primary: 156 68% 48%;
+    --primary-foreground: 222 28% 7%;
+    --primary-hover: 156 66% 56%;
+    --primary-soft: 156 38% 16%;
+    --primary-tint: 156 30% 12%;
+    --primary-ink: 156 72% 9%;
+
+    --accent: 162 68% 45%;
+    --accent-foreground: 222 28% 7%;
+    --accent-bright: 158 72% 58%;
+
+    --success: 143 60% 50%;
+    --success-soft: 143 30% 14%;
+    --warning: 31 80% 55%;
+    --warning-soft: 31 35% 16%;
+    --destructive: 0 65% 60%;
+    --destructive-foreground: 0 0% 100%;
+    --destructive-soft: 0 40% 18%;
+    --info: 214 82% 66%;
+    --info-soft: 214 34% 18%;
+
+    --coin: 43 80% 60%;
+    --coin-foreground: 41 60% 12%;
+    --coin-soft: 41 30% 18%;
+
+    --gold: 43 80% 60%;
+    --gold-soft: 41 30% 18%;
+    --silver: 215 16% 65%;
+    --bronze: 28 56% 56%;
+
+    --card: 222 23% 10%;
+    --card-foreground: 210 26% 94%;
+    --popover: 222 23% 10%;
+    --popover-foreground: 210 26% 94%;
+    --secondary: 222 17% 17%;
+    --secondary-foreground: 210 26% 94%;
+    --muted: 222 17% 17%;
+    --muted-foreground: 215 10% 62%;
+    --ring: 156 68% 48%;
+
+    --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.22);
+    --shadow-sm: 0 8px 18px rgba(0, 0, 0, 0.22), 0 1px 2px rgba(0, 0, 0, 0.18);
+    --shadow: 0 18px 44px rgba(0, 0, 0, 0.28), 0 1px 2px rgba(0, 0, 0, 0.22);
+    --shadow-lg: 0 28px 70px rgba(0, 0, 0, 0.42), 0 8px 24px rgba(0, 0, 0, 0.28);
+
+    --bg-hex: #0d111a;
+    --surface-hex: #141a24;
+    --surface-2-hex: #1a2230;
+    --surface-3-hex: #242d3b;
+    --border-hex: #303a49;
+    --border-strong-hex: #424c5c;
+    --text-hex: #edf2f7;
+    --text-2-hex: #adb9c8;
+    --text-3-hex: #838f9f;
+    --primary-hex: #27cf91;
+    --primary-hover-hex: #4bddab;
+    --primary-soft-hex: #18382d;
+    --primary-tint-hex: #142820;
+    --primary-ink-hex: #062c20;
+    --accent-hex: #25c89b;
+    --accent-bright-hex: #53e1b5;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+    box-sizing: border-box;
+  }
+  html,
+  body {
+    @apply bg-background text-foreground antialiased;
+    /* Geist stylistic sets: ss01 (rounded a), cv11 (single-storey g) — matches Remix prototype */
+    font-feature-settings: 'ss01', 'cv11', 'rlig' 1, 'calt' 1;
+    letter-spacing: 0;
+  }
+  body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  }
+
+  /* Tabular numerics utility */
+  .tnum {
+    font-variant-numeric: tabular-nums;
+  }
+  .mono {
+    font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* ───────────────────────────────────────────────────────────────────────
+     ENTERPRISE TYPOGRAPHY — single-family Geist system
+     Same approach as Vercel, Linear, Stripe: one carefully tuned grotesque
+     does ALL the work. Statement moments win through weight, size, and
+     tracking — not through font swaps. Refinement, not decoration.
+     ─────────────────────────────────────────────────────────────────────── */
+
+  /* Display heading — large, tight, confident. Used for hero h1, page titles,
+     section openers. */
+  .font-display,
+  .ep-display {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+    font-weight: 600;
+    letter-spacing: 0;
+    font-feature-settings: 'ss01', 'cv11', 'liga' 1, 'kern' 1;
+  }
+
+  /* Display variant kept for backward-compat with pages that opt into the
+     "italic" voice. In this enterprise system we DON'T italicize — instead
+     we use a slightly lighter weight (500) for tonal contrast against the
+     heavier 600/700 display.  Still tight, still confident. */
+  .ep-display-italic {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+    font-weight: 500;
+    letter-spacing: 0;
+    font-feature-settings: 'ss01', 'cv11', 'liga' 1, 'kern' 1;
+  }
+
+  /* Eyebrow label — small uppercase tracker that sits above titles.
+     Geist-based, micro-caps style, wider tracking signals "section header". */
+  .ep-eyebrow {
+    font-family: 'Inter', -apple-system, system-ui, sans-serif;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    font-size: 11px;
+    font-feature-settings: 'ss01', 'cv11', 'tnum';
+  }
+
+  /* Drop cap — used selectively in long-form text blocks. Geist 700,
+     primary-tinted, baseline-aligned. */
+  .ep-dropcap {
+    font-family: 'Inter', system-ui, sans-serif;
+    font-weight: 700;
+    font-size: 3em;
+    line-height: 0.9;
+    float: left;
+    margin: 0.05em 0.15em 0 0;
+    letter-spacing: 0;
+    color: hsl(var(--primary));
+  }
+  .ep-dropcap-light {
+    color: rgba(255, 255, 255, 0.92);
+  }
+
+  /* Scrollbar — slim, neutral */
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: hsl(var(--border-strong));
+    border-radius: 999px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: hsl(var(--text-3));
+  }
+}
+
+@layer components {
+  /* Hero gradient — used by greeting cards, login brand panel, student profile hero */
+  .ep-hero-gradient {
+    background:
+      radial-gradient(circle at 90% -10%, hsl(var(--accent) / 0.35), transparent 55%),
+      radial-gradient(circle at -5% 110%, hsl(var(--primary) / 0.45), transparent 55%),
+      linear-gradient(135deg, hsl(var(--primary-ink)) 0%, hsl(var(--primary)) 100%);
+    color: #fff;
+  }
+  .ep-hero-gradient::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(circle at 92% -10%, rgba(154, 240, 196, 0.18), transparent 55%),
+      radial-gradient(circle at -5% 110%, rgba(43, 187, 116, 0.12), transparent 50%);
+    pointer-events: none;
+  }
+
+  /* Paper-grain texture overlay — adds subtle organic tooth to hero surfaces.
+     SVG noise filter encoded as data URL. ~4% opacity, multiply blend.
+     Add as a sibling div, not pseudo-element, so it composes above gradient
+     and below content. */
+  .ep-paper-grain {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background-image: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.5 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    opacity: 0.07;
+    mix-blend-mode: overlay;
+    /* Slightly larger than container to avoid edge aliasing on transform */
+    transform: translateZ(0);
+  }
+  /* Subtler grain on light surfaces */
+  .ep-paper-grain-light {
+    opacity: 0.035;
+    mix-blend-mode: multiply;
+  }
+
+  /* Concentric pulse rings — login brand panel + student hero decorations */
+  .ep-pulse-rings {
+    position: absolute;
+    pointer-events: none;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+  }
+
+  /* Ornamental rule with center mark — editorial section divider.
+     Use the <Ornament/> component for variants; this provides a CSS-only
+     fallback when there's no React layer (e.g. server-rendered static text). */
+  .ep-rule {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    color: hsl(var(--text-3));
+  }
+  .ep-rule::before,
+  .ep-rule::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(90deg,
+      transparent 0%,
+      hsl(var(--border-strong)) 25%,
+      hsl(var(--border-strong)) 75%,
+      transparent 100%
+    );
+  }
+  .ep-rule-light {
+    color: rgba(255, 255, 255, 0.5);
+  }
+  .ep-rule-light::before,
+  .ep-rule-light::after {
+    background: linear-gradient(90deg,
+      transparent 0%,
+      rgba(255, 255, 255, 0.18) 25%,
+      rgba(255, 255, 255, 0.18) 75%,
+      transparent 100%
+    );
+  }
+
+  /* Editorial figure mark — small serif Roman numeral / numeric label that
+     prefixes a stat or section.  Used like:
+       <span class="ep-figure">I.</span>  Big number here
+     The descender drop + width-locked styling makes it feel like a footnote
+     callout rather than data noise. */
+  .ep-figure {
+    font-family: 'Inter', system-ui, sans-serif;
+    font-feature-settings: 'tnum', 'ss01';
+    font-weight: 600;
+    font-size: 0.7em;
+    color: hsl(var(--text-3));
+    margin-right: 0.4em;
+    letter-spacing: 0.04em;
+    vertical-align: 0.3em;
+  }
+
+  /* Glow card legacy alias — keep existing pages compiling while pages migrate */
+  .glow-coin {
+    @apply ep-hero-gradient relative overflow-hidden rounded-2xl text-white;
+    box-shadow: var(--shadow-lg);
+  }
+
+  /* Progress shimmer kept for any leftover usage */
+  .progress-shimmer {
+    @apply relative overflow-hidden rounded-full;
+    background: linear-gradient(90deg, hsl(var(--primary)), hsl(var(--accent)));
+  }
+  .progress-shimmer::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.3), transparent);
+    animation: shimmer 2.4s linear infinite;
+  }
+}
+
+/* Sidebar nav-item active indicator — kept; new sidebar uses background pill instead but
+   any legacy nav rendering still gets the bar marker */
+.nav-item-active::before {
+  content: '';
+  position: absolute;
+  left: -10px;
+  top: 8px;
+  bottom: 8px;
+  width: 3px;
+  background: linear-gradient(180deg, hsl(var(--accent)), hsl(var(--primary)));
+  border-radius: 2px;
+  box-shadow: 0 0 8px hsl(var(--accent) / 0.5);
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   NUMISMATIC EDITORIAL DESIGN LANGUAGE
+   ───────────────────────────────────────────────────────────────────────────
+   EduPulse'ning visual identity'si — coin guild + Penguin Classics + Royal Mint.
+   Fraunces (variable serif) statement uchun, Geist body uchun, JetBrains Mono
+   numerics uchun. Foil/vellum/deboss real-world fizik effektlar simulyatsiyasi.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+@layer base {
+
+  /* ── Display serif — Fraunces variable axes for editorial weight ───────── */
+  .ep-serif {
+    font-family: 'Inter', -apple-system, system-ui, sans-serif;
+    font-feature-settings: 'ss01', 'liga' 1, 'kern' 1;
+    font-optical-sizing: auto;
+    letter-spacing: -0.015em;
+  }
+
+  /* Editorial display headline — Fraunces semibold, tight, confident.
+     Use for hero moments (level-up, achievement, profile card). */
+  .ep-headline {
+    font-family: 'Inter', -apple-system, system-ui, sans-serif;
+    font-weight: 600;
+    font-variation-settings: 'opsz' 96, 'SOFT' 50;
+    line-height: 0.98;
+    letter-spacing: -0.025em;
+    font-feature-settings: 'ss01', 'liga' 1, 'kern' 1;
+  }
+
+  /* Soft-italic accent — Fraunces with SOFT axis pushed for friendlier voice */
+  .ep-headline-soft {
+    font-family: 'Inter', -apple-system, system-ui, sans-serif;
+    font-weight: 500;
+    font-variation-settings: 'opsz' 96, 'SOFT' 100;
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+    font-style: italic;
+  }
+
+  /* Numismatic numerals — JetBrains Mono with tabular figures.
+     For displaying coin balances, leaderboard ranks, balances. */
+  .ep-numeric {
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
+    font-variant-numeric: tabular-nums lining-nums;
+    font-feature-settings: 'tnum', 'lnum', 'zero';
+    letter-spacing: -0.02em;
+  }
+
+  /* Roman numeral — used for level markers (I, II, III, IV, V) */
+  .ep-roman {
+    font-family: 'Inter', -apple-system, system-ui, sans-serif;
+    font-weight: 700;
+    font-variation-settings: 'opsz' 144, 'SOFT' 30;
+    font-feature-settings: 'liga' 1;
+    letter-spacing: 0.04em;
+    font-style: normal;
+  }
+
+  /* Caption — small editorial caption, often italicized */
+  .ep-caption {
+    font-family: 'Inter', -apple-system, system-ui, sans-serif;
+    font-weight: 400;
+    font-variation-settings: 'opsz' 9, 'SOFT' 50;
+    font-style: italic;
+    font-size: 12.5px;
+    line-height: 1.4;
+    letter-spacing: 0;
+    color: hsl(var(--text-3));
+  }
+}
+
+@layer components {
+
+  /* ── Foil — animated gold gradient for statement text & badges ─────────── */
+  .ep-foil {
+    background: linear-gradient(
+      105deg,
+      var(--foil-500-hex) 0%,
+      var(--foil-400-hex) 28%,
+      var(--foil-200-hex) 48%,
+      var(--foil-400-hex) 68%,
+      var(--foil-500-hex) 100%
+    );
+    background-size: 200% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    animation: foil-shimmer 6s ease-in-out infinite;
+  }
+  @keyframes foil-shimmer {
+    0%, 100% { background-position: 0% 50%; }
+    50%      { background-position: 100% 50%; }
+  }
+
+  /* Foil applied to a surface (badge background, not text) */
+  .ep-foil-surface {
+    background: linear-gradient(
+      135deg,
+      var(--foil-500-hex) 0%,
+      var(--foil-300-hex) 35%,
+      var(--foil-200-hex) 55%,
+      var(--foil-400-hex) 100%
+    );
+    background-size: 200% 200%;
+    animation: foil-shimmer 8s ease-in-out infinite;
+  }
+
+  /* ── Deboss — inset/pressed text effect for coin surfaces ───────────────── */
+  .ep-deboss {
+    color: hsl(var(--foil-500));
+    text-shadow:
+      0 1px 0 rgba(255, 255, 255, 0.5),
+      0 -1px 1px rgba(0, 0, 0, 0.25);
+  }
+  .ep-deboss-dark {
+    color: rgba(255, 255, 255, 0.85);
+    text-shadow:
+      0 -1px 0 rgba(255, 255, 255, 0.15),
+      0 1px 2px rgba(0, 0, 0, 0.6);
+  }
+
+  /* ── Emboss — raised text effect for hallmarks ─────────────────────────── */
+  .ep-emboss {
+    color: hsl(var(--foil-100));
+    text-shadow:
+      0 1px 0 rgba(0, 0, 0, 0.25),
+      0 -1px 0 rgba(255, 255, 255, 0.6);
+  }
+
+  /* ── Vellum surface — warm paper with subtle deckle border ──────────────── */
+  .ep-vellum {
+    background: var(--vellum-hex);
+    color: var(--ink-100-hex);
+    border: 1px solid var(--vellum-rule-hex);
+    box-shadow:
+      0 1px 0 rgba(255, 255, 255, 0.5) inset,
+      0 12px 32px -16px rgba(91, 64, 25, 0.25),
+      0 1px 2px rgba(91, 64, 25, 0.05);
+    position: relative;
+  }
+  .ep-vellum::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    background-image: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.2' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.4 0 0 0 0 0.3 0 0 0 0 0.15 0 0 0 0.6 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    opacity: 0.06;
+    mix-blend-mode: multiply;
+  }
+
+  /* ── Hallmark — circular emblem like an old coin punch mark ──────────────── */
+  .ep-hallmark {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: radial-gradient(
+      circle at 30% 25%,
+      var(--foil-200-hex) 0%,
+      var(--foil-400-hex) 45%,
+      var(--foil-500-hex) 85%
+    );
+    box-shadow:
+      0 1px 0 rgba(255, 255, 255, 0.4) inset,
+      0 -2px 4px rgba(0, 0, 0, 0.2) inset,
+      0 2px 4px rgba(91, 64, 25, 0.3);
+    color: var(--ink-900-hex);
+    font-family: 'Inter', -apple-system, system-ui, sans-serif;
+    font-weight: 800;
+    font-variation-settings: 'opsz' 144;
+  }
+
+  /* ── Mint strike — coin-stamping animation (one-shot) ──────────────────── */
+  @keyframes mint-strike {
+    0%   { transform: scale(0.4) rotate(-12deg); opacity: 0; filter: blur(8px); }
+    35%  { transform: scale(1.15) rotate(2deg);  opacity: 1; filter: blur(0); }
+    70%  { transform: scale(1) rotate(0); }
+    100% { transform: scale(1) rotate(0); opacity: 1; }
+  }
+  .ep-mint-strike {
+    animation: mint-strike 600ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  }
+
+  /* ── Editorial section divider — small mark between paragraphs ─────────── */
+  .ep-mark::before,
+  .ep-mark::after {
+    content: '✦';
+    font-family: 'Inter', -apple-system, system-ui, sans-serif;
+    color: var(--foil-400-hex);
+    opacity: 0.4;
+    margin: 0 0.6em;
+    font-size: 0.6em;
+    vertical-align: 0.25em;
+  }
+
+  /* ── Drop quote / chapter opener mark ───────────────────────────────────── */
+  .ep-chapter-opener {
+    position: relative;
+    padding-left: 32px;
+  }
+  .ep-chapter-opener::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 50%;
+    width: 18px;
+    height: 1.5px;
+    background: linear-gradient(90deg, var(--foil-400-hex), transparent);
+    transform: translateY(-50%);
+  }
+
+  /* ── Tabular metric — used for stat card large numbers ─────────────────── */
+  .ep-metric {
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums lining-nums;
+    letter-spacing: -0.04em;
+    line-height: 0.95;
+  }
+}

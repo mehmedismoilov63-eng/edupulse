@@ -1,0 +1,72 @@
+name: CI
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main, develop]
+
+jobs:
+  lint-typecheck-test:
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: edupulse
+          POSTGRES_PASSWORD: edupulse_dev_password
+          POSTGRES_DB: edupulse_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 10
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: 'pnpm'
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build shared packages
+        run: pnpm --filter "@edupulse/shared" build && pnpm --filter "@edupulse/utils" build && pnpm --filter "@edupulse/config" build
+
+      - name: Generate Prisma client
+        working-directory: apps/api
+        env:
+          DATABASE_URL: postgresql://edupulse:edupulse_dev_password@localhost:5432/edupulse_test
+        run: pnpm prisma generate
+
+      - name: Apply migrations
+        working-directory: apps/api
+        env:
+          DATABASE_URL: postgresql://edupulse:edupulse_dev_password@localhost:5432/edupulse_test
+        run: pnpm prisma migrate deploy
+
+      - name: Typecheck
+        run: pnpm turbo run typecheck
+
+      - name: Run unit tests
+        working-directory: apps/api
+        env:
+          DATABASE_URL: postgresql://edupulse:edupulse_dev_password@localhost:5432/edupulse_test
+          JWT_ACCESS_SECRET: ci-access-secret-min-32-chars-long-aaaaaaaaa
+          JWT_REFRESH_SECRET: ci-refresh-secret-min-32-chars-long-bbbbbbbbb
+        run: pnpm test
+
+      - name: Build all
+        run: pnpm turbo run build

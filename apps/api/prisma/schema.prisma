@@ -1,0 +1,854 @@
+// ============================================================
+//  EduPulse — Prisma Schema (v3.0)
+//  TZ: tz.md.md → 4.1 Prisma Schema (barcha modellar)
+// ============================================================
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ════════════════════════════════════════════
+// ENUMS
+// ════════════════════════════════════════════
+
+enum Role {
+  SUPERADMIN
+  CENTER_ADMIN
+  TEACHER
+  STUDENT
+  PARENT
+}
+
+enum CenterStatus {
+  ACTIVE
+  TRIAL
+  SUSPENDED
+  BLOCKED
+  ARCHIVED
+}
+
+enum PlanType {
+  STARTER
+  PROFESSIONAL
+  ENTERPRISE
+}
+
+enum StudentStatus {
+  ACTIVE
+  PAUSED
+  ARCHIVED
+}
+
+enum AttendanceStatus {
+  PRESENT
+  ABSENT
+  LATE
+  EXCUSED
+}
+
+enum TransactionType {
+  MANUAL_GIVE
+  TASK_REWARD
+  STREAK_BONUS
+  CHALLENGE_REWARD
+  STORE_PURCHASE
+  ADMIN_ADJUSTMENT
+}
+
+enum TaskStatus {
+  PENDING
+  SUBMITTED
+  APPROVED
+  REJECTED
+  OVERDUE
+}
+
+enum OrderStatus {
+  NEW
+  CONFIRMED
+  DELIVERED
+  CANCELLED
+}
+
+enum InvoiceStatus {
+  PENDING
+  PAID
+  OVERDUE
+  CANCELLED
+  EXEMPTED
+}
+
+enum PaymentMethod {
+  PAYME
+  CLICK
+  BANK_TRANSFER
+}
+
+enum NotificationType {
+  COIN_RECEIVED
+  COIN_DEDUCTED
+  TASK_ASSIGNED
+  TASK_APPROVED
+  TASK_REJECTED
+  ATTENDANCE_ABSENT
+  ATTENDANCE_STREAK_ALERT
+  LEVEL_UP
+  BADGE_EARNED
+  STREAK_BONUS
+  CHALLENGE_STARTED
+  CHALLENGE_ENDED
+  STORE_PURCHASE
+  WEEKLY_REPORT
+  PAYMENT_REMINDER
+  PAYMENT_OVERDUE
+  SCHEDULE_CHANGED
+}
+
+enum NotificationChannel {
+  TELEGRAM
+  PUSH
+  SMS
+  IN_APP
+}
+
+enum NotificationStatus {
+  PENDING
+  SENT
+  FAILED
+  READ
+}
+
+enum ChallengeType {
+  WEEKLY
+  MONTHLY
+  CUSTOM
+}
+
+enum ChallengeStatus {
+  UPCOMING
+  ACTIVE
+  COMPLETED
+  CANCELLED
+}
+
+enum ScheduleRepeat {
+  WEEKLY
+  BIWEEKLY
+  ONCE
+}
+
+enum ParentRelation {
+  MOTHER
+  FATHER
+  GRANDMOTHER
+  GRANDFATHER
+  OTHER
+}
+
+// ════════════════════════════════════════════
+// CENTER (Tenant)
+// ════════════════════════════════════════════
+
+model Center {
+  id     String       @id @default(cuid())
+  name   String
+  slug   String       @unique
+  logo   String?
+  phone  String?
+  email  String?
+  address String?
+
+  status CenterStatus @default(TRIAL)
+  plan   PlanType     @default(STARTER)
+
+  trialEndsAt  DateTime?
+  licenseStart DateTime?
+  licenseEnd   DateTime?
+
+  // Coin sozlamalari
+  maxCoinPerGive Int    @default(100)
+  dailyCoinLimit Int    @default(500)
+  coinName       String @default("EduCoin")
+
+  // Ish vaqti
+  workStartTime String @default("09:00")
+  workEndTime   String @default("21:00")
+  restDays      Int[]  @default([])
+
+  // Modul flag'lari
+  storeEnabled    Boolean @default(false)
+  streakEnabled   Boolean @default(true)
+  weeklyReportDay Int     @default(1)
+  weeklyReportTime String @default("09:00")
+
+  timezone String @default("Asia/Tashkent")
+  language String @default("uz")
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  users        User[]
+  groups       Group[]
+  students     Student[]
+  teachers     Teacher[]
+  parents      Parent[]
+  transactions CoinTransaction[]
+  attendances  Attendance[]
+  tasks        Task[]
+  badges       BadgeDefinition[]
+  levelConfigs LevelConfig[]
+  challenges   Challenge[]
+  products     Product[]
+  invoices     Invoice[]
+  schedules    Schedule[]
+  holidays     Holiday[]
+  notifications Notification[]
+  auditLogs    AuditLog[]
+
+  @@map("centers")
+}
+
+// ════════════════════════════════════════════
+// USER / SESSION
+// ════════════════════════════════════════════
+
+model User {
+  id       String  @id @default(cuid())
+  email    String? @unique
+  phone    String?
+  password String?
+
+  firstName String
+  lastName  String
+  avatar    String?
+
+  role     Role
+  centerId String?
+  center   Center? @relation(fields: [centerId], references: [id])
+
+  isActive      Boolean @default(true)
+  emailVerified Boolean @default(false)
+
+  twoFactorEnabled Boolean  @default(false)
+  twoFactorSecret  String?
+  backupCodes      String[]
+
+  telegramChatId String?  @unique
+  telegramLinked Boolean  @default(false)
+
+  language String  @default("uz")
+  darkMode Boolean @default(false)
+  pushTokens String[]
+
+  lastLoginAt DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  student   Student?
+  teacher   Teacher?
+  parent    Parent?
+  sessions  Session[]
+  auditLogs AuditLog[]
+  notifications Notification[]
+
+  @@index([centerId])
+  @@index([email])
+  @@index([phone])
+  @@index([telegramChatId])
+  @@map("users")
+}
+
+model Session {
+  id           String   @id @default(cuid())
+  userId       String
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  refreshToken String   @unique
+  device       String?
+  ip           String?
+  expiresAt    DateTime
+  createdAt    DateTime @default(now())
+
+  @@index([userId])
+  @@index([refreshToken])
+  @@map("sessions")
+}
+
+// ════════════════════════════════════════════
+// STUDENT
+// ════════════════════════════════════════════
+
+model Student {
+  id       String        @id @default(cuid())
+  userId   String        @unique
+  user     User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  centerId String
+  center   Center        @relation(fields: [centerId], references: [id])
+
+  birthDate DateTime?
+  status    StudentStatus @default(ACTIVE)
+  note      String?
+
+  // Coin
+  coinBalance      Int @default(0)
+  totalCoinsEarned Int @default(0)
+
+  // Gamification
+  currentLevel       Int       @default(1)
+  currentStreak      Int       @default(0)
+  longestStreak      Int       @default(0)
+  lastAttendanceDate DateTime?
+
+  // Portfolio
+  portfolioSlug     String?   @unique
+  portfolioPublic   Boolean   @default(false)
+  portfolioSections String[]  @default(["badges", "level", "stats", "coins"])
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  groups                StudentGroup[]
+  transactions          CoinTransaction[]
+  attendances           Attendance[]
+  tasks                 Task[]
+  earnedBadges          EarnedBadge[]
+  orders                Order[]
+  parentLinks           ParentStudent[]
+  challengeParticipants ChallengeParticipant[]
+  teacherComments       TeacherComment[]
+  invoices              Invoice[]
+
+  @@index([centerId])
+  @@index([status])
+  @@index([portfolioSlug])
+  @@map("students")
+}
+
+model Teacher {
+  id       String  @id @default(cuid())
+  userId   String  @unique
+  user     User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  centerId String
+  center   Center  @relation(fields: [centerId], references: [id])
+
+  specialization String?
+  isActive       Boolean @default(true)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  groups            TeacherGroup[]
+  givenTransactions CoinTransaction[]  @relation("GivenBy")
+  markedAttendances Attendance[]       @relation("MarkedBy")
+  createdTasks      Task[]             @relation("CreatedBy")
+  teacherComments   TeacherComment[]
+
+  @@index([centerId])
+  @@map("teachers")
+}
+
+model Parent {
+  id       String @id @default(cuid())
+  userId   String @unique
+  user     User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  centerId String
+  center   Center @relation(fields: [centerId], references: [id])
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  children ParentStudent[]
+
+  @@index([centerId])
+  @@map("parents")
+}
+
+model ParentStudent {
+  id        String         @id @default(cuid())
+  parentId  String
+  parent    Parent         @relation(fields: [parentId], references: [id], onDelete: Cascade)
+  studentId String
+  student   Student        @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  relation  ParentRelation @default(OTHER)
+  createdAt DateTime       @default(now())
+
+  @@unique([parentId, studentId])
+  @@map("parent_students")
+}
+
+// ════════════════════════════════════════════
+// GROUP
+// ════════════════════════════════════════════
+
+model Group {
+  id          String  @id @default(cuid())
+  centerId    String
+  center      Center  @relation(fields: [centerId], references: [id])
+  name        String
+  description String?
+  color       String?
+  isActive    Boolean @default(true)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  students    StudentGroup[]
+  teachers    TeacherGroup[]
+  attendances Attendance[]
+  tasks       Task[]
+  schedules   Schedule[]
+
+  @@index([centerId])
+  @@map("groups")
+}
+
+model StudentGroup {
+  id        String    @id @default(cuid())
+  studentId String
+  student   Student   @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  groupId   String
+  group     Group     @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  joinedAt  DateTime  @default(now())
+  leftAt    DateTime?
+
+  @@unique([studentId, groupId])
+  @@index([groupId])
+  @@map("student_groups")
+}
+
+model TeacherGroup {
+  id        String  @id @default(cuid())
+  teacherId String
+  teacher   Teacher @relation(fields: [teacherId], references: [id], onDelete: Cascade)
+  groupId   String
+  group     Group   @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  isPrimary Boolean @default(false)
+  assignedAt DateTime @default(now())
+
+  @@unique([teacherId, groupId])
+  @@index([groupId])
+  @@map("teacher_groups")
+}
+
+// ════════════════════════════════════════════
+// COIN
+// ════════════════════════════════════════════
+
+model CoinTransaction {
+  id     String @id @default(cuid())
+  centerId String
+  center   Center @relation(fields: [centerId], references: [id])
+
+  studentId String
+  student   Student @relation(fields: [studentId], references: [id])
+
+  actorId String?
+  teacher Teacher? @relation("GivenBy", fields: [actorId], references: [id])
+
+  type         TransactionType
+  amount       Int
+  balanceAfter Int
+
+  note          String?
+  referenceId   String?
+  referenceType String?
+
+  createdAt DateTime @default(now())
+
+  @@index([centerId])
+  @@index([studentId])
+  @@index([actorId])
+  @@index([type])
+  @@index([createdAt])
+  @@map("coin_transactions")
+}
+
+// ════════════════════════════════════════════
+// ATTENDANCE
+// ════════════════════════════════════════════
+
+model Attendance {
+  id       String @id @default(cuid())
+  centerId String
+  center   Center @relation(fields: [centerId], references: [id])
+
+  studentId String
+  student   Student @relation(fields: [studentId], references: [id])
+
+  groupId String
+  group   Group  @relation(fields: [groupId], references: [id])
+
+  markedById String?
+  markedBy   Teacher? @relation("MarkedBy", fields: [markedById], references: [id])
+
+  date   DateTime         @db.Date
+  status AttendanceStatus
+
+  note String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([studentId, groupId, date])
+  @@index([centerId])
+  @@index([groupId, date])
+  @@index([studentId, date])
+  @@map("attendances")
+}
+
+// ════════════════════════════════════════════
+// TASK
+// ════════════════════════════════════════════
+
+model Task {
+  id     String @id @default(cuid())
+  centerId String
+  center   Center @relation(fields: [centerId], references: [id])
+
+  studentId String
+  student   Student @relation(fields: [studentId], references: [id])
+
+  groupId String?
+  group   Group?  @relation(fields: [groupId], references: [id])
+
+  createdById String
+  createdBy   Teacher @relation("CreatedBy", fields: [createdById], references: [id])
+
+  title       String
+  description String?
+  coinReward  Int
+
+  status   TaskStatus @default(PENDING)
+  deadline DateTime?
+
+  reviewedAt DateTime?
+  reviewNote String?
+
+  // O'quvchi vazifani topshirgan vaqt va izoh (PENDING → SUBMITTED transitionda)
+  submittedAt    DateTime?
+  submissionNote String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([centerId])
+  @@index([studentId])
+  @@index([status])
+  @@index([createdById])
+  @@map("tasks")
+}
+
+// ════════════════════════════════════════════
+// GAMIFICATION
+// ════════════════════════════════════════════
+
+model LevelConfig {
+  id       String @id @default(cuid())
+  centerId String
+  center   Center @relation(fields: [centerId], references: [id])
+
+  level    Int
+  name     String
+  minCoins Int
+  color    String
+  icon     String
+
+  @@unique([centerId, level])
+  @@map("level_configs")
+}
+
+model BadgeDefinition {
+  id       String @id @default(cuid())
+  centerId String
+  center   Center @relation(fields: [centerId], references: [id])
+
+  code        String
+  name        String
+  description String
+  icon        String
+  category    String
+
+  conditionType  String
+  conditionValue Int
+
+  isActive Boolean @default(true)
+
+  createdAt DateTime @default(now())
+
+  earnedBadges EarnedBadge[]
+
+  @@unique([centerId, code])
+  @@index([centerId])
+  @@map("badge_definitions")
+}
+
+model EarnedBadge {
+  id        String          @id @default(cuid())
+  studentId String
+  student   Student         @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  badgeId   String
+  badge     BadgeDefinition @relation(fields: [badgeId], references: [id])
+  earnedAt  DateTime        @default(now())
+
+  @@unique([studentId, badgeId])
+  @@map("earned_badges")
+}
+
+model Challenge {
+  id       String @id @default(cuid())
+  centerId String
+  center   Center @relation(fields: [centerId], references: [id])
+
+  type        ChallengeType
+  name        String
+  description String?
+  status      ChallengeStatus @default(UPCOMING)
+
+  startDate DateTime
+  endDate   DateTime
+
+  coinReward  Int     @default(0)
+  badgeReward String?
+
+  metric String
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  participants ChallengeParticipant[]
+
+  @@index([centerId])
+  @@index([status])
+  @@map("challenges")
+}
+
+model ChallengeParticipant {
+  id          String    @id @default(cuid())
+  challengeId String
+  challenge   Challenge @relation(fields: [challengeId], references: [id], onDelete: Cascade)
+  studentId   String
+  student     Student   @relation(fields: [studentId], references: [id])
+
+  score Int  @default(0)
+  rank  Int?
+
+  @@unique([challengeId, studentId])
+  @@map("challenge_participants")
+}
+
+model TeacherComment {
+  id        String  @id @default(cuid())
+  teacherId String
+  teacher   Teacher @relation(fields: [teacherId], references: [id])
+  studentId String
+  student   Student @relation(fields: [studentId], references: [id])
+
+  month   Int
+  year    Int
+  comment String
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([teacherId, studentId, month, year])
+  @@map("teacher_comments")
+}
+
+// ════════════════════════════════════════════
+// STORE
+// ════════════════════════════════════════════
+
+model Product {
+  id       String @id @default(cuid())
+  centerId String
+  center   Center @relation(fields: [centerId], references: [id])
+
+  name        String
+  description String?
+  images      String[]
+  price       Int
+  stock       Int    @default(0)
+  category    String?
+
+  isActive Boolean @default(true)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  orders Order[]
+
+  @@index([centerId])
+  @@map("products")
+}
+
+model Order {
+  id        String  @id @default(cuid())
+  studentId String
+  student   Student @relation(fields: [studentId], references: [id])
+  productId String
+  product   Product @relation(fields: [productId], references: [id])
+
+  quantity   Int @default(1)
+  totalCoins Int
+
+  status OrderStatus @default(NEW)
+
+  deliveredAt DateTime?
+  cancelledAt DateTime?
+  cancelNote  String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([studentId])
+  @@index([status])
+  @@map("orders")
+}
+
+// ════════════════════════════════════════════
+// NOTIFICATION
+// ════════════════════════════════════════════
+
+model Notification {
+  id       String  @id @default(cuid())
+  centerId String?
+  center   Center? @relation(fields: [centerId], references: [id])
+
+  recipientId String
+  recipient   User   @relation(fields: [recipientId], references: [id], onDelete: Cascade)
+
+  type    NotificationType
+  channel NotificationChannel
+  status  NotificationStatus @default(PENDING)
+
+  title String
+  body  String
+  data  Json?
+
+  sentAt       DateTime?
+  readAt       DateTime?
+  retryCount   Int      @default(0)
+  errorMessage String?
+
+  createdAt DateTime @default(now())
+
+  @@index([recipientId, status])
+  @@index([centerId])
+  @@index([type])
+  @@index([createdAt])
+  @@map("notifications")
+}
+
+// ════════════════════════════════════════════
+// PAYMENT
+// ════════════════════════════════════════════
+
+model Invoice {
+  id       String @id @default(cuid())
+  centerId String
+  center   Center @relation(fields: [centerId], references: [id])
+
+  studentId String
+  student   Student @relation(fields: [studentId], references: [id])
+  parentId  String?
+
+  month  Int
+  year   Int
+  amount Int
+
+  status  InvoiceStatus @default(PENDING)
+  dueDate DateTime
+
+  paidAt     DateTime?
+  paidMethod PaymentMethod?
+
+  externalId String?
+
+  note String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([centerId, studentId, month, year])
+  @@index([centerId])
+  @@index([status])
+  @@map("invoices")
+}
+
+// ════════════════════════════════════════════
+// SCHEDULE
+// ════════════════════════════════════════════
+
+model Schedule {
+  id       String @id @default(cuid())
+  centerId String
+  center   Center @relation(fields: [centerId], references: [id])
+
+  groupId String
+  group   Group  @relation(fields: [groupId], references: [id])
+
+  dayOfWeek Int
+  startTime String
+  endTime   String
+  room      String?
+
+  repeat ScheduleRepeat @default(WEEKLY)
+
+  isActive Boolean @default(true)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([centerId])
+  @@index([groupId])
+  @@index([dayOfWeek])
+  @@map("schedules")
+}
+
+model Holiday {
+  id       String   @id @default(cuid())
+  centerId String
+  center   Center   @relation(fields: [centerId], references: [id])
+  name     String
+  date     DateTime @db.Date
+  createdAt DateTime @default(now())
+
+  @@unique([centerId, date])
+  @@map("holidays")
+}
+
+// ════════════════════════════════════════════
+// AUDIT LOG
+// ════════════════════════════════════════════
+
+model AuditLog {
+  id       String  @id @default(cuid())
+  centerId String?
+  center   Center? @relation(fields: [centerId], references: [id])
+
+  userId String
+  user   User   @relation(fields: [userId], references: [id])
+
+  action   String
+  entity   String
+  entityId String?
+
+  oldValue Json?
+  newValue Json?
+
+  ip        String?
+  userAgent String?
+
+  createdAt DateTime @default(now())
+
+  @@index([centerId])
+  @@index([userId])
+  @@index([action])
+  @@index([entity, entityId])
+  @@index([createdAt])
+  @@map("audit_logs")
+}

@@ -1,0 +1,4 @@
+API_BASE_URL_DEBUG=http://10.0.2.2:4000/api/v1/
+API_BASE_URL_RELEASE=https://api.example.com/api/v1/
+WS_URL_DEBUG=http://10.0.2.2:4000
+WS_URL_RELEASE=https://api.example.com
